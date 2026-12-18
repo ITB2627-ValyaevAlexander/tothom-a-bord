@@ -1,0 +1,14 @@
+TOTHOM A BORD — Vagó accessible de Rodalies (prototip conceptual)
+
+Tothom_a_bord.blend   Model complet (textures empaquetades dins el fitxer).
+generar_vagon.py      Genera tot el model des de zero (Blender 4.5).
+renders/              Imatges 1920x1080 de les 7 càmeres.
+assets/               Textures, referències i licenses.txt.
+
+Tornar a generar el model des de Blender (Scripting > consola Python):
+  exec(open(F).read(), {"__file__": F})   on F = ruta completa de generar_vagon.py
+
+Col·leccions: 01_Carriage_Structure ... 16_Cameras. Per a la vista en tall amagueu
+01d (paret superior sud), 01e (testeres), 01f (sostre) i 11b (part alta del lavabo).
+Animació (fotogrames 1-240): plataforma, portes, LED i accés en cadira de rodes.
+Dimensions orientatives; no és un disseny homologat ni especificació de RENFE.

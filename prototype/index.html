@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vagó per a tothom · prototip</title>
+<meta name="claude:search" content="Prototip interactiu d’un sistema d’informació a bord d’un tren de rodalies: una pantalla de vagó que funciona sense mòbil i una app opcional que s’hi connecta. Mostra la propera parada, retards amb motiu i alternativa, megafonia en text, ocupació per vagó, estat dels ascensors i un botó d’ajuda. Inclou controls de presentador per simular el viatge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e6e1,#141414);--ink:light-dark(#151515,#eeeeee);--mut:light-dark(#5b5853,#a8a5a0);--card:light-dark(#fff,#1f1f1f);
+--blau:#1f6fd1;--verd:#1f9d55;--tar:#ef8a1c;--line:#3a9b3a;--warn:#ff5a3c;--yel:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+svg{display:block}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px max(3vw,16px)}
+.top h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0}
+.top p{margin:0;color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs a{padding:10px 16px;border-radius:999px;text-decoration:none;color:var(--ink);background:var(--card);font-weight:700;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=true]{background:var(--ink);color:var(--bg)}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;padding:0 max(3vw,16px);align-items:start}
+body[data-v=pantalla] #stage{grid-template-columns:minmax(0,1fr)}
+body[data-v=pantalla] #phw{display:none}
+body[data-v=app] #stage{grid-template-columns:minmax(0,1fr)}
+body[data-v=app] #scr{display:none}
+@media(max-width:1000px){#stage{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- pantalla ---------- */
+#scr{container-type:inline-size;background:#0c1013;color:#fff;border-radius:18px;padding:clamp(12px,2.2cqi,28px);border:10px solid #2a2e31;box-shadow:0 20px 40px -20px #0008;position:relative;overflow:hidden}
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:clamp(14px,1.6cqi,22px)}
+.line{background:var(--line);color:#fff;font-weight:700;padding:4px 12px;border-radius:8px}
+.sp{flex:1}
+.clk{font-weight:700;font-variant-numeric:tabular-nums}
+.sbar button{background:#22282c;border:0;border-radius:8px;padding:8px 12px;min-height:44px;min-width:44px;color:#fff;font-weight:700}
+.sbar button[aria-pressed=true]{background:#fff;color:#0c1013}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(12px,2cqi,28px);margin-top:clamp(10px,2cqi,24px)}
+@container (max-width:620px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.lab{color:#9fb0b8;font-size:clamp(15px,1.8cqi,22px)}
+.stn{font-size:clamp(34px,6.4cqi,84px);font-weight:700;line-height:1.02;margin:4px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+.cd{display:flex;align-items:baseline;gap:8px}
+.cd b{font-size:clamp(40px,7cqi,92px);line-height:1;color:var(--yel);font-variant-numeric:tabular-nums}
+.cd span{font-size:clamp(16px,2cqi,26px);color:#c9d3d8}
+.door{display:flex;align-items:center;gap:10px;font-size:clamp(18px,2.4cqi,30px);font-weight:700;background:#1b2226;border-radius:12px;padding:10px 16px}
+.door svg{width:clamp(36px,5cqi,64px);height:auto;fill:var(--yel)}
+.door.l svg{transform:scaleX(-1)}
+.door.r svg{animation:nudge 1.2s ease-in-out infinite}
+.door.l svg{animation:nudgel 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@keyframes nudgel{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateX(8px)}}
+.prog{display:flex;margin-top:clamp(14px,2.4cqi,28px);font-size:clamp(13px,1.4cqi,17px);color:#9fb0b8}
+.prog div{flex:1;position:relative;padding-top:20px;text-align:center;line-height:1.2}
+.prog div::before{content:"";position:absolute;top:6px;left:0;right:0;height:4px;background:#2f383d}
+.prog div::after{content:"";position:absolute;top:0;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#0c1013;border:3px solid #56636a}
+.prog .past{color:#56636a}
+.prog .past::after{background:#56636a}
+.prog .nx{color:#fff;font-weight:700}
+.prog .nx::after{border-color:var(--yel);background:var(--yel)}
+.prog .dst::after{border-color:var(--blau);background:var(--blau)}
+.side{display:grid;gap:12px;align-content:start}
+.card{background:#182025;border-radius:14px;padding:14px 16px;font-size:clamp(15px,1.6cqi,20px)}
+.card h3{margin:0 0 6px;font-size:clamp(18px,2.1cqi,26px);line-height:1.15}
+.card p{margin:4px 0}
+.card.ok{border-left:0;background:#13321f}
+.card.warn{background:#4a1a12}
+.card.warn h3{color:#ffb3a3}
+.card.ramp{background:#13284a}
+.li{display:flex;align-items:center;gap:10px;margin:6px 0}
+.li svg{width:24px;height:24px;flex:none;fill:currentColor}
+.bad{color:#ff8f78;font-weight:700}
+.good{color:#7fdc9c;font-weight:700}
+.map{margin-top:clamp(14px,2cqi,24px)}
+.cars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.car{background:#182025;border-radius:10px;padding:8px;position:relative;font-size:clamp(12px,1.3cqi,15px)}
+.car.me{outline:3px solid var(--yel)}
+.cn{font-weight:700;font-size:clamp(14px,1.6cqi,20px)}
+.zn{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:6px 0}
+.zn i{flex:1}
+.occ{height:10px;background:#2f383d;border-radius:5px;overflow:hidden}
+.occ i{display:block;height:100%}
+.pl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pl span{display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:5px;background:#24302f}
+.pl svg{width:16px;height:16px;fill:currentColor}
+.pl .free{color:#7fdc9c}.pl .busy{color:#ff8f78}.pl .res{color:#8cc0ff}
+.tag{position:absolute;top:-10px;right:6px;background:var(--yel);color:#000;font-weight:700;border-radius:6px;padding:0 6px;font-size:12px}
+.tag.h{background:#ff5a3c;color:#fff;left:6px;right:auto}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:#9fb0b8;font-size:clamp(12px,1.3cqi,15px)}
+.leg b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.ann{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;margin-top:clamp(14px,2cqi,24px);align-items:end}
+.ann ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:clamp(15px,1.7cqi,21px)}
+.ann li{display:flex;gap:10px;color:#9fb0b8}
+.ann li:first-child{color:#fff;font-weight:700}
+.ann time{font-variant-numeric:tabular-nums;color:#6f7d84;flex:none}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--warn);margin-right:6px;animation:blink .8s steps(2) 6}
+@keyframes blink{50%{opacity:0}}
+.qr{background:#fff;color:#000;border-radius:10px;padding:8px;text-align:center;font-size:12px;width:clamp(96px,12cqi,130px);border:0;line-height:1.2}
+.qr svg{width:100%;height:auto;margin-bottom:4px}
+.lse{position:absolute;right:clamp(12px,2.2cqi,28px);top:clamp(70px,9cqi,110px);width:clamp(150px,22cqi,240px);background:#f5f5f2;color:#111;border-radius:14px;padding:10px;text-align:center;font-size:13px;box-shadow:0 10px 30px #000a}
+.lse svg{width:100%;height:auto}
+.lse .hl{animation:sign 1s ease-in-out infinite alternate;transform-origin:50px 70px}
+.lse .hr{animation:sign2 .8s ease-in-out infinite alternate;transform-origin:70px 70px}
+@keyframes sign{to{transform:translate(8px,-14px)}}
+@keyframes sign2{to{transform:translate(-6px,-20px)}}
+/* calma */
+#scr.calm{background:#000;border-color:#000}
+#scr.calm *{animation:none!important}
+#scr.calm .stn{font-size:clamp(40px,8cqi,104px)}
+#scr.calm .card,#scr.calm .car,#scr.calm .door{background:#111;border:2px solid #fff}
+#scr.calm .card.warn{border-color:#ff8f78}
+#scr.calm .lab,#scr.calm .ann li,#scr.calm .prog{color:#fff}
+#scr.calm .prog,#scr.calm .leg{display:none}
+#scr.calm .ann li:not(:first-child){display:none}
+#scr.calm .ann li:first-child{font-size:1.2em}
+
+/* ---------- app ---------- */
+#phw{display:flex;justify-content:center}
+.phone{width:min(360px,100%);height:min(740px,86vh);min-height:560px;background:#f6f5f2;color:#151515;border:11px solid #101010;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 50px -25px #000a;position:relative}
+.ahead{padding:14px 18px 10px;background:#fff;border-bottom:1px solid #e5e2dd}
+.ahead small{color:#666;font-size:13px}
+.ahead h2{margin:0;font-size:22px;line-height:1.1}
+.abody{flex:1;overflow-y:auto;padding:14px 16px 20px;display:grid;gap:12px;align-content:start}
+.anav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #e5e2dd}
+.anav button{border:0;background:none;padding:8px 2px 12px;font-size:13px;display:grid;justify-items:center;gap:2px;min-height:56px;color:#666}
+.anav button svg{width:24px;height:24px;fill:currentColor}
+.anav button[aria-current=true]{color:#111;font-weight:700}
+.ac{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 0 #0001}
+.ac h3{margin:0 0 6px;font-size:17px}
+.ac p{margin:4px 0;font-size:15px}
+.ac small{color:#666;font-size:13px}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+.yb{color:#b25a00}
+label.f{display:grid;gap:4px;font-size:14px;color:#444}
+select,input[type=file]{font-size:16px;padding:10px;border-radius:10px;border:1px solid #ccc;background:#fff;min-height:44px;width:100%}
+.btn{border:0;border-radius:12px;padding:12px 14px;min-height:48px;font-weight:700;background:#151515;color:#fff;width:100%}
+.btn.sec{background:#ecebe7;color:#151515}
+.btn.help{background:#d8321b;font-size:22px;min-height:84px;border-radius:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid #ccc;background:#fff;border-radius:999px;padding:8px 12px;min-height:44px;font-size:15px}
+.chips button[aria-pressed=true]{border-color:#151515;background:#151515;color:#fff}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eee}
+.tg:first-of-type{border-top:0}
+.tg button{border:0;border-radius:999px;width:56px;height:32px;background:#ccc;position:relative;flex:none}
+.tg button::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.tg button[aria-pressed=true]{background:var(--verd)}
+.tg button[aria-pressed=true]::after{left:27px}
+.plat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.plat div{border-radius:8px;padding:8px 4px;text-align:center;font-size:13px;color:#fff;opacity:.35;font-weight:700}
+.plat div.on{opacity:1;outline:3px solid #151515;outline-offset:2px}
+.steps{display:grid;gap:6px;margin-top:8px}
+.steps div{display:flex;gap:8px;align-items:center;font-size:15px;color:#999}
+.steps div.d{color:#151515;font-weight:700}
+.steps i{width:14px;height:14px;border-radius:50%;background:#ddd;flex:none}
+.steps div.d i{background:var(--verd)}
+.alert{background:#151515;color:#fff;border-radius:16px;padding:14px;display:grid;gap:8px}
+.alert.shk{animation:shk .5s 3}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.alert button{background:#fff;color:#151515;border:0;border-radius:10px;min-height:44px;font-weight:700}
+.eff{margin:6px 0 0;padding-left:18px;font-size:15px}
+.dots{display:flex;gap:3px;margin:10px 0 4px}
+.dots i{flex:1;height:6px;border-radius:3px;background:#ddd}
+.dots i.p{background:#999}.dots i.n{background:#b25a00}.dots i.t{background:var(--blau)}
+
+/* ---------- controls ---------- */
+.ctrl{margin:24px max(3vw,16px) 0;background:var(--card);border-radius:16px;padding:16px}
+.ctrl h2{margin:0 0 4px;font-size:20px}
+.ctrl p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.cb{display:flex;flex-wrap:wrap;gap:8px}
+.cb button{border:2px solid var(--ink);background:transparent;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:700}
+.cb button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:24px max(3vw,16px) 40px;font-size:15px}
+.notes h3{margin:0 0 4px;font-size:17px}
+.notes p{margin:0;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="sistema">
+<header class="top">
+  <div>
+    <h1>Vagó per a tothom</h1>
+    <p>Prototip funcional · pantalla del vagó + app opcional · dades simulades per a la demostració</p>
+  </div>
+  <nav class="tabs" aria-label="Vistes">
+    <a href="#sistema" data-h="sistema">Tot el sistema</a>
+    <a href="#pantalla" data-h="pantalla">Pantalla del vagó</a>
+    <a href="#app" data-h="app">App mòbil</a>
+  </nav>
+</header>
+
+<main id="stage">
+  <section id="scr" aria-label="Pantalla del vagó" aria-live="polite"></section>
+  <section id="phw" aria-label="App mòbil"><div class="phone"><div id="app" style="display:contents"></div></div></section>
+</main>
+
+<section class="ctrl" aria-label="Controls de la demostració">
+  <h2>Controls del presentador</h2>
+  <p>Per fer la demo davant del jurat. La pantalla i l’app comparteixen les dades: el que fas a l’app es veu a la pantalla.</p>
+  <div class="cb" id="cb"></div>
+</section>
+
+<section class="notes">
+  <div><h3>La pantalla funciona sola</h3><p>Tota la informació bàsica és visible sense mòbil: propera parada, costat de les portes, retards amb motiu i alternativa, megafonia en text i estat dels ascensors.</p></div>
+  <div><h3>L’app és opcional</h3><p>Serveix per anar un pas més enllà: guardar el perfil una vegada, rebre avisos per vibració, reservar plaça i demanar ajuda sense haver de trucar.</p></div>
+  <div><h3>Què és simulat</h3><p>Estacions reals de l’R2 Nord, però l’estat dels ascensors, l’ocupació, els retards i l’avatar de signes són dades inventades per a la demo.</p></div>
+</section>
+
+<script>
+{
+const ST=[
+ {n:'Aeroport',l:[2,2],x:'Terminal 2',t:'Bus T1',d:'e'},
+ {n:'El Prat de Llobregat',l:[2,2],x:'Plaça de Catalunya',t:'L9 Sud, R14, R15',d:'d'},
+ {n:'Bellvitge',l:[1,2],x:'Rambla Marina',t:'L1',d:'e'},
+ {n:'Barcelona-Sants',l:[5,6],x:'Vestíbul principal',t:'L3, L5, R1, R3, R4',d:'d'},
+ {n:'Passeig de Gràcia',l:[1,2],x:'Carrer d’Aragó',t:'L2, L3, L4',d:'e'},
+ {n:'Clot-Aragó',l:[2,2],x:'Carrer Meridiana',t:'L1, L2, R1',d:'d'},
+ {n:'Sant Andreu',l:[0,2],x:'Cap (ascensors fora de servei)',t:'Bus',d:'e'},
+ {n:'Montcada i Reixac',l:[2,2],x:'Plaça de l’Església',t:'R3, R4',d:'d'},
+ {n:'Granollers Centre',l:[2,2],x:'Carrer de Josep Umbert',t:'Bus interurbà',d:'e'}];
+const L={
+ ca:{dir:'Direcció',next:'Propera parada',arr:'Arribant a',min:'min',doors:'Portes a la',right:'dreta',left:'esquerra',on:'Circulació puntual',delay:'Retard de',why:'Motiu',alt:'Alternativa',stn:'A la propera estació',lifts:'Ascensors',of:'de',work:'en servei',exit:'Sortida accessible',tr:'Transbords',map:'On hi ha lloc?',here:'Ets aquí',ann:'Megafonia en text',calm:'Mode calma',qr:'Avisa d’un problema',helpv:'Ajuda en camí',lse:'Avís en llengua de signes',low:'Poca gent',mid:'Mitja',high:'Ple',wc:'Cadira',cot:'Cotxet',zf:'Flexible',zt:'Tranquil·la',zfa:'Família',ramp:'Rampa automàtica preparada',rampt:'Vagó 3, porta 2 · a',noexit:'Sense ascensor: baixa a Clot-Aragó o Montcada per sortir sense escales',arrived:'Hem arribat a',liftout:'ascensor fora de servei. Sortida alternativa indicada a la pantalla.',gen:'Recordeu: les places de la zona flexible són per a cadires, cotxets i bicicletes.',res:'reservada',fr:'lliure',tk:'ocupada'},
+ es:{dir:'Dirección',next:'Próxima parada',arr:'Llegando a',min:'min',doors:'Puertas a la',right:'derecha',left:'izquierda',on:'Circulación puntual',delay:'Retraso de',why:'Motivo',alt:'Alternativa',stn:'En la próxima estación',lifts:'Ascensores',of:'de',work:'en servicio',exit:'Salida accesible',tr:'Transbordos',map:'¿Dónde hay sitio?',here:'Estás aquí',ann:'Megafonía en texto',calm:'Modo calma',qr:'Avisa de un problema',helpv:'Ayuda en camino',lse:'Aviso en lengua de signos',low:'Poca gente',mid:'Media',high:'Lleno',wc:'Silla',cot:'Carrito',zf:'Flexible',zt:'Tranquila',zfa:'Familia',ramp:'Rampa automática preparada',rampt:'Coche 3, puerta 2 · en',noexit:'Sin ascensor: baja en Clot-Aragó o Montcada para salir sin escaleras',arrived:'Hemos llegado a',liftout:'ascensor fuera de servicio. Salida alternativa en pantalla.',gen:'Recuerden: las plazas de la zona flexible son para sillas, carritos y bicicletas.',res:'reservada',fr:'libre',tk:'ocupada'},
+ en:{dir:'To',next:'Next stop',arr:'Arriving at',min:'min',doors:'Doors open on the',right:'right',left:'left',on:'Running on time',delay:'Delay of',why:'Reason',alt:'Alternative',stn:'At the next station',lifts:'Lifts',of:'of',work:'working',exit:'Step-free exit',tr:'Connections',map:'Where is there room?',here:'You are here',ann:'Announcements as text',calm:'Calm mode',qr:'Report a problem',helpv:'Help on its way',lse:'Sign language notice',low:'Quiet',mid:'Busy',high:'Full',wc:'Wheelchair',cot:'Pram',zf:'Flexible',zt:'Quiet',zfa:'Family',ramp:'Automatic ramp ready',rampt:'Car 3, door 2 · at',noexit:'No lift: get off at Clot-Aragó or Montcada for a step-free exit',arrived:'We have arrived at',liftout:'lift out of service. Alternative exit shown on screen.',gen:'Please remember: flexible-zone spaces are for wheelchairs, prams and bikes.',res:'booked',fr:'free',tk:'taken'}};
+const INC={ca:{why:'Avaria de senyalització a Montcada (simulat)',alt:'A Sant Andreu, bus llançadora R2 cada 10 min',ann:'Incidència: retard de 8 minuts per una avaria de senyalització.'},
+ es:{why:'Avería de señalización en Montcada (simulado)',alt:'En Sant Andreu, bus lanzadera R2 cada 10 min',ann:'Incidencia: retraso de 8 minutos por una avería de señalización.'},
+ en:{why:'Signalling fault at Montcada (simulated)',alt:'At Sant Andreu, R2 shuttle bus every 10 min',ann:'Disruption: 8-minute delay due to a signalling fault.'}};
+const HS=['Avís enviat al personal','Personal en camí al vagó 3','T’esperen a la porta 2 a la propera parada'];
+const PR={cadira:'Cadira de rodes',mob:'Mobilitat reduïda',gran:'Persona gran',vis:'Baixa visió o ceguesa',sord:'Sordesa',cog:'Necessito calma (TEA, ansietat)',fam:'Viatjo amb infants',cot:'Vaig amb cotxet',eq:'Porto equipatge'};
+const EF={cadira:'Rampa automàtica a la teva porta en pujar i baixar',mob:'Seient prioritari al costat de la porta',gran:'Avís «baixes en 2 parades» i més temps de porta oberta',vis:'Lectura en veu alta de la pantalla del vagó',sord:'Avisos per vibració i megafonia en text',cog:'Recomanació de zona tranquil·la i avís previ de canvis',fam:'Zona família amb ancoratge de cotxet i panell de joc',cot:'Plaça de cotxet amb ancoratge a la zona flexible',eq:'Taquilla que només s’obre a la teva parada'};
+const INCT=['Brutícia','Temperatura','Seient trencat','Soroll o conflicte','Altre'];
+const ic={
+ arrow:'<svg viewBox="0 0 64 40"><path d="M0 14h38V0l26 20-26 20V26H0z"/></svg>',
+ wc:'<svg viewBox="0 0 24 24"><circle cx="10" cy="3.5" r="2.2"/><path d="M9 7h2v5h5.5l3 6.2-1.8.9-2.5-5.1H9.6A1.6 1.6 0 0 1 9 12.6z"/><path d="M7 10.4v2.2a4.5 4.5 0 1 0 6.6 5.6l1.9.7A6.5 6.5 0 1 1 7 10.4z"/></svg>',
+ cot:'<svg viewBox="0 0 24 24"><path d="M3 4h2l1.2 3H20a1 1 0 0 1 1 1 7 7 0 0 1-7 7H10a5 5 0 0 1-4.6-3L3.6 6H3z"/><circle cx="8" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M14 2a7 7 0 0 1 7 5h-7z"/></svg>',
+ lift:'<svg viewBox="0 0 24 24"><path d="M4 2h16v20H4zm2 2v16h12V4z"/><path d="M12 5l3 4H9zm0 14l-3-4h6z"/></svg>',
+ exit:'<svg viewBox="0 0 24 24"><path d="M3 3h10v4h-2V5H5v14h6v-2h2v4H3z"/><path d="M15 7l6 5-6 5v-3H8v-4h7z"/></svg>',
+ tr:'<svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3l2 3h-2.5l-2-3h-7l-2 3H4l2-3a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm0 3v5h14V6zm2 8a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 7 14zm10 0a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 17 14z"/></svg>',
+ trip:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+ seat:'<svg viewBox="0 0 24 24"><path d="M6 3h4v9h7a2 2 0 0 1 2 2v7h-3v-5H8a2 2 0 0 1-2-2z"/></svg>',
+ help:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 14a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0-10a4 4 0 0 0-4 4h2.5a1.5 1.5 0 1 1 2.3 1.3C11.6 12 11 13 11 14h2.5c0-.7.4-1 1.1-1.5A4 4 0 0 0 12 6z"/></svg>',
+ user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 9 0 0 1 18 0z"/></svg>'};
+
+const now=()=>{const d=new Date();return d.toTimeString().slice(0,5)};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const fresh=()=>({i:3,sec:75,run:true,lang:'ca',calm:false,dl:null,lse:0,help:null,helpT:0,
+ cars:[{o:.35},{o:.62},{o:.48,wc:'free',cot:'busy'},{o:.81,wc:'busy',cot:'free'},{o:.3},{o:.55}],
+ ann:[{k:'next',s:3,t:now()}],dest:7,prof:['gran'],res:{wc:false,cot:false,taq:false},tab:'viatge',alert:null,
+ inc:'Brutícia',rep:null,fname:'',follow:false,vib:true,veu:false});
+let s=fresh();
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function annText(a,T,lg){
+ if(a.k==='next')return `${T.next}: ${ST[a.s].n}. ${T.doors} ${ST[a.s].d==='d'?T.right:T.left}.`;
+ if(a.k==='arr')return `${T.arrived} ${ST[a.s].n}.`;
+ if(a.k==='lift')return `${ST[a.s].n}: ${T.liftout}`;
+ if(a.k==='inc')return INC[lg].ann;
+ return T.gen;
+}
+function zone(){
+ const p=s.prof;
+ if(['cadira','cot','eq','mob'].some(k=>p.includes(k)))return 0;
+ if(p.includes('fam'))return 2;
+ if(['cog','gran','vis','sord'].some(k=>p.includes(k)))return 1;
+ return -1;
+}
+const lvl=o=>o<.45?['#3fbf6b','low']:o<.75?['#e6b600','mid']:['#ff5a3c','high'];
+
+function screen(){
+ const lg=s.lang,T=L[lg],n=ST[s.i],r=n.d==='d';
+ const from=Math.max(0,s.i-1),seg=ST.slice(from,from+5);
+ const ok=n.l[0],tot=n.l[1];
+ const rampOn=s.prof.includes('cadira');
+ const pl=(st,lab,svg)=>st?`<span class="${st}" title="${lab}">${svg}${st==='free'?'✓':st==='res'?'R':'✕'}</span>`:'';
+ const sc=$('scr');sc.className=s.calm?'calm':'';
+ sc.innerHTML=`
+ <div class="sbar"><span class="line">R2 Nord</span><span>${T.dir} ${ST[ST.length-1].n}</span><span class="sp"></span><span class="clk" id="clk">${now()}</span>
+  ${['ca','es','en'].map(l=>`<button data-a="lang" data-v="${l}" aria-pressed="${lg===l}">${l.toUpperCase()}</button>`).join('')}
+  <button data-a="calm" aria-pressed="${s.calm}">${T.calm}</button></div>
+ <div class="sgrid">
+  <div>
+   <div class="lab" id="lab">${s.sec<=10?T.arr:T.next}</div>
+   <div class="stn">${n.n}</div>
+   <div class="row">
+    <div class="cd"><b id="cd">${mmss(s.sec)}</b><span>${T.min}</span></div>
+    <div class="door ${r?'r':'l'}">${ic.arrow}<span>${T.doors} ${r?T.right:T.left}</span></div>
+   </div>
+   <div class="prog">${seg.map((x,k)=>{const j=from+k;return `<div class="${j<s.i?'past':j===s.i?'nx':''} ${j===s.dest&&s.prof.length?'dst':''}">${x.n}</div>`}).join('')}</div>
+  </div>
+  <div class="side">
+   ${s.dl?`<div class="card warn"><h3>${T.delay} ${s.dl} ${T.min}</h3><p><b>${T.why}:</b> ${INC[lg].why}</p><p><b>${T.alt}:</b> ${INC[lg].alt}</p></div>`:`<div class="card ok"><h3>${T.on}</h3></div>`}
+   <div class="card"><h3>${T.stn}</h3>
+    <div class="li">${ic.lift}<span>${T.lifts}: <span class="${ok<tot?'bad':'good'}">${ok} ${T.of} ${tot} ${T.work}</span></span></div>
+    <div class="li">${ic.exit}<span>${ok?`${T.exit}: ${n.x}`:`<span class="bad">${T.noexit}</span>`}</span></div>
+    <div class="li">${ic.tr}<span>${T.tr}: ${n.t}</span></div>
+   </div>
+   ${rampOn?`<div class="card ramp"><h3>${T.ramp}</h3><p>${T.rampt} ${ST[s.dest].n}</p></div>`:''}
+  </div>
+ </div>
+ <div class="map"><div class="lab">${T.map}</div>
+  <div class="cars">${s.cars.map((c,k)=>{const [col,lv]=lvl(c.o);return `<div class="car ${k===2?'me':''}">
+   ${k===2?`<span class="tag">${T.here}</span>`:''}${k===2&&s.help?`<span class="tag h">${T.helpv}</span>`:''}
+   <div class="cn">${k+1}</div><div class="zn"><i style="background:var(--blau)"></i><i style="background:var(--verd)"></i><i style="background:var(--tar)"></i></div>
+   <div class="occ" title="${T[lv]}"><i style="width:${Math.round(c.o*100)}%;background:${col}"></i></div>
+   <div>${T[lv]}</div>
+   <div class="pl">${pl(c.wc,T.wc,ic.wc)}${pl(c.cot,T.cot,ic.cot)}</div></div>`}).join('')}</div>
+  <div class="leg"><span><b style="background:var(--blau)"></b>${T.zf}</span><span><b style="background:var(--verd)"></b>${T.zt}</span><span><b style="background:var(--tar)"></b>${T.zfa}</span><span>✓ ${T.fr} · ✕ ${T.tk} · R ${T.res}</span></div>
+ </div>
+ <div class="ann"><div><div class="lab">${T.ann}</div><ul>${s.ann.slice(0,3).map((a,k)=>`<li><time>${a.t}</time><span>${k===0?'<span class="dot"></span>':''}${annText(a,T,lg)}</span></li>`).join('')}</ul></div>
+  <button class="qr" data-a="qr">${qr}<span>${T.qr}</span></button></div>
+ ${s.lse?`<div class="lse" role="note">${lse}<b>${T.lse}</b><br>avatar simulat</div>`:''}`;
+}
+const qr=(()=>{let o='',seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(rnd()>.5)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ return `<svg viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>${o}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`})();
+const lse=`<svg viewBox="0 0 120 110" aria-hidden="true"><circle cx="60" cy="28" r="16" fill="#c98b62"/><path d="M28 110c0-30 14-48 32-48s32 18 32 48z" fill="#1f6fd1"/><g class="hl"><circle cx="40" cy="78" r="9" fill="#c98b62"/></g><g class="hr"><circle cx="80" cy="78" r="9" fill="#c98b62"/></g></svg>`;
+
+function app(){
+ const a=$('app'),n=ST[s.i],rem=s.dest-s.i+1,z=zone();
+ const zn=[['Blava','Zona flexible','var(--blau)',2],['Verda','Zona tranquil·la','var(--verd)',3],['Taronja','Zona família','var(--tar)',4]];
+ const tabs=[['viatge','Viatge',ic.trip],['reserva','Reserva',ic.seat],['ajuda','Ajuda',ic.help],['perfil','Perfil',ic.user]];
+ let b='';
+ if(s.tab==='viatge'){
+  b=`${s.alert?`<div class="alert ${s.alert==='two'?'shk':''}" role="alert"><b style="font-size:20px">${s.alert==='two'?'Baixes en 2 parades':s.alert==='one'?'Baixes a la propera parada':'Has arribat'}</b><span>${s.alert==='here'?ST[s.dest].n+'. Portes a la '+(ST[s.dest].d==='d'?'dreta':'esquerra')+'.':s.vib?'El mòbil ha vibrat. Prepara’t amb calma.':'Prepara’t amb calma.'}</span><button data-a="dismiss">D’acord</button></div>`:''}
+  <div class="ac"><small>Propera parada</small><div class="big">${n.n}</div><p>en <b id="acd">${mmss(s.sec)}</b> · portes a la ${n.d==='d'?'dreta':'esquerra'}</p>${s.dl?`<p class="yb"><b>Retard de ${s.dl} min.</b> ${INC.ca.alt}</p>`:''}
+   <div class="dots">${ST.map((x,j)=>`<i class="${j<s.i?'p':''} ${j===s.i?'n':''} ${j===s.dest?'t':''}"></i>`).join('')}</div>
+   <small>${rem>0?`Baixes a ${ST[s.dest].n} · ${rem===1?'és la propera':'falten '+rem+' parades'}`:'Ja has passat la teva parada'}</small></div>
+  <label class="f">On baixes?<select id="dest" data-a="dest">${ST.map((x,j)=>`<option value="${j}" ${j===s.dest?'selected':''}>${x.n}</option>`).join('')}</select></label>
+  <button class="btn sec" data-a="read">Llegeix la pantalla en veu alta</button>
+  <div class="ac"><h3>On t’has d’esperar a l’andana</h3>${z<0?'<p>Tria el teu perfil i et direm la millor porta.</p>':`<p>Marca <b>${zn[z][0].toLowerCase()}</b> al terra · ${zn[z][1]} · porta ${zn[z][3]}</p>`}
+   <div class="plat">${zn.map((x,k)=>`<div class="${k===z?'on':''}" style="background:${x[2]}">${x[1].replace('Zona ','')}</div>`).join('')}</div></div>
+  ${ST[s.dest].l[0]<ST[s.dest].l[1]?`<div class="ac"><h3>Atenció a ${ST[s.dest].n}</h3><p>${ST[s.dest].l[0]?`Només ${ST[s.dest].l[0]} de ${ST[s.dest].l[1]} ascensors funcionen.`:'Cap ascensor funciona. Et recomanem baixar a una altra estació.'}</p></div>`:''}`;
+ }else if(s.tab==='reserva'){
+  const it=[['wc','Plaça de cadira de rodes','Vagó 3, zona flexible, al costat de la porta 2'],['cot','Plaça de cotxet amb ancoratge','Vagó 3, zona flexible'],['taq','Taquilla d’equipatge','S’obre només quan arribes a '+ST[s.dest].n]];
+  b=`<div class="ac"><h3>Reserva abans de pujar</h3><small>La reserva es veu a la pantalla del vagó: ningú haurà de demanar-te que deixis lloc.</small>
+   ${it.map(x=>`<div class="tg"><span><b>${x[1]}</b><br><small>${x[2]}</small></span><button data-a="res" data-v="${x[0]}" aria-pressed="${s.res[x[0]]}" aria-label="${x[1]}"></button></div>`).join('')}</div>
+   ${s.res.taq?`<div class="ac"><h3>Taquilla 3-07</h3><p>Oberta amb la teva targeta de transport. Es tornarà a obrir a ${ST[s.dest].n}.</p></div>`:''}`;
+ }else if(s.tab==='ajuda'){
+  b=`<div class="ac"><h3>Necessites ajuda?</h3><small>Sense trucar ni buscar ningú: el personal sap el teu vagó i el teu perfil.</small><div style="height:10px"></div>
+   ${s.help?`<div class="steps">${HS.map((h,k)=>`<div class="${k<=s.help.st?'d':''}"><i></i>${h}</div>`).join('')}</div><div style="height:10px"></div><button class="btn sec" data-a="hcancel">Ja no la necessito</button>`:`<button class="btn help" data-a="help">Demana ajuda</button>`}</div>
+  <div class="ac"><h3>Avisa d’un problema al vagó</h3><div class="chips">${INCT.map(t=>`<button data-a="inct" data-v="${t}" aria-pressed="${s.inc===t}">${t}</button>`).join('')}</div>
+   <label class="f" style="margin-top:10px">Foto (opcional)<input type="file" id="foto" accept="image/*"></label>${s.fname?`<small>Foto: ${esc(s.fname)}</small>`:''}
+   <div style="height:10px"></div>${s.rep?`<p><b>Rebut · ${s.rep.c}</b><br>${esc(s.rep.t)} al vagó 3. L’equip de manteniment ho veu ara mateix.</p><button class="btn sec" data-a="newrep">Un altre avís</button>`:'<button class="btn" data-a="rep">Envia l’avís</button>'}</div>
+  <div class="ac"><div class="tg"><span><b>Viatge compartit</b><br><small>Una persona de confiança veu on ets i rep un avís quan arribes.</small></span><button data-a="follow" aria-pressed="${s.follow}" aria-label="Viatge compartit"></button></div>
+   ${s.follow?`<p>Codi per compartir: <b>R2-4821</b><br><small>Rebrà «Ha arribat a ${ST[s.dest].n}» automàticament.</small></p>`:''}</div>`;
+ }else{
+  b=`<div class="ac"><h3>El meu perfil</h3><small>Ho dius una vegada. El tren i l’estació s’adapten sense que ho hagis de demanar.</small><div style="height:10px"></div>
+   <div class="chips">${Object.entries(PR).map(([k,v])=>`<button data-a="prof" data-v="${k}" aria-pressed="${s.prof.includes(k)}">${v}</button>`).join('')}</div></div>
+  <div class="ac"><h3>Què canvia per a tu</h3>${s.prof.length?`<ul class="eff">${s.prof.map(k=>`<li>${EF[k]}</li>`).join('')}</ul>`:'<p>Encara no has triat res. La pantalla del vagó ja et dona tota la informació bàsica.</p>'}</div>
+  <div class="ac"><div class="tg"><span><b>Avisos per vibració</b></span><button data-a="vib" aria-pressed="${s.vib}" aria-label="Avisos per vibració"></button></div>
+   <div class="tg"><span><b>Llegir els avisos en veu alta</b></span><button data-a="veu" aria-pressed="${s.veu}" aria-label="Llegir en veu alta"></button></div></div>`;
+ }
+ a.innerHTML=`<div class="ahead"><small>R2 Nord · vagó 3 · app opcional</small><h2>${tabs.find(t=>t[0]===s.tab)[1]}</h2></div>
+ <div class="abody">${b}</div>
+ <nav class="anav">${tabs.map(t=>`<button data-a="tab" data-v="${t[0]}" aria-current="${s.tab===t[0]}">${t[2]}${t[1]}</button>`).join('')}</nav>`;
+}
+function ctrl(){
+ $('cb').innerHTML=[['adv','Avança fins a la propera parada'],['run',s.run?'Pausa el viatge':'Reprèn el viatge'],['inc',s.dl?'Resol la incidència':'Simula una incidència'],['gen','Simula un avís de megafonia'],['reset','Torna a començar']]
+  .map(x=>`<button data-a="${x[0]}" ${x[0]==='run'?`aria-pressed="${!s.run}"`:x[0]==='inc'?`aria-pressed="${!!s.dl}"`:''}>${x[1]}</button>`).join('');
+}
+function all(){screen();app();ctrl()}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ca-ES';speechSynthesis.speak(u)}catch(e){}}
+function buzz(){if(s.vib)try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function arrive(){
+ const t=now(),a=s.i;
+ s.ann.unshift({k:'arr',s:a,t});
+ if(a===s.dest)s.alert='here';
+ s.i=s.i+1>=ST.length?1:s.i+1;s.sec=45;
+ const n=ST[s.i];
+ if(n.l[0]<n.l[1])s.ann.unshift({k:'lift',s:s.i,t});
+ s.ann.unshift({k:'next',s:s.i,t});s.ann=s.ann.slice(0,8);
+ s.cars.forEach(c=>c.o=Math.min(.95,Math.max(.1,c.o+(Math.random()-.5)*.3)));
+ const r=s.dest-s.i+1;
+ if(r===2){s.alert='two';buzz()}else if(r===1){s.alert='one';buzz()}
+ if(s.veu)say(annText(s.ann[0],L.ca,'ca'));
+}
+let bc=null;try{bc=new BroadcastChannel('vago-per-a-tothom');bc.onmessage=e=>{s=Object.assign(fresh(),e.data);all()}}catch(e){}
+const share=()=>{try{bc&&bc.postMessage(JSON.parse(JSON.stringify(s)))}catch(e){}};
+
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el||el.tagName==='SELECT')return;
+ const a=el.dataset.a,v=el.dataset.v;
+ if(a==='lang')s.lang=v;
+ else if(a==='calm')s.calm=!s.calm;
+ else if(a==='qr'){s.tab='ajuda';if(document.body.dataset.v==='pantalla')location.hash='sistema'}
+ else if(a==='tab')s.tab=v;
+ else if(a==='dismiss')s.alert=null;
+ else if(a==='read'){const n=ST[s.i];say(`Propera parada: ${n.n}, en ${Math.ceil(s.sec/60)} minuts. Portes a la ${n.d==='d'?'dreta':'esquerra'}. ${s.dl?`Retard de ${s.dl} minuts. ${INC.ca.why}. Alternativa: ${INC.ca.alt}.`:'Circulació puntual.'} Ascensors a ${n.n}: ${n.l[0]} de ${n.l[1]} en servei.`)}
+ else if(a==='res'){s.res[v]=!s.res[v];if(v==='wc')s.cars[2].wc=s.res.wc?'res':'free';if(v==='cot')s.cars[2].cot=s.res.cot?'res':'busy'}
+ else if(a==='help'){s.help={st:0};s.helpT=Date.now()}
+ else if(a==='hcancel')s.help=null;
+ else if(a==='inct')s.inc=v;
+ else if(a==='rep')s.rep={c:'INC-'+(1000+Math.floor(Math.random()*9000)),t:s.inc};
+ else if(a==='newrep'){s.rep=null;s.fname=''}
+ else if(a==='follow')s.follow=!s.follow;
+ else if(a==='prof'){s.prof=s.prof.includes(v)?s.prof.filter(x=>x!==v):[...s.prof,v];if(v==='sord'&&s.prof.includes('sord'))s.vib=true;if(v==='vis')s.veu=s.prof.includes('vis')}
+ else if(a==='vib')s.vib=!s.vib;
+ else if(a==='veu')s.veu=!s.veu;
+ else if(a==='adv')arrive();
+ else if(a==='run')s.run=!s.run;
+ else if(a==='inc'){if(s.dl){s.dl=null;s.lse=0}else{s.dl=8;s.lse=Date.now()+15000;s.ann.unshift({k:'inc',t:now()});if(s.veu)say(INC.ca.ann)}}
+ else if(a==='gen')s.ann.unshift({k:'gen',t:now()});
+ else if(a==='reset'){const tab=s.tab;s=fresh();s.tab=tab}
+ else return;
+ all();share();
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='dest'){s.dest=+e.target.value;s.alert=null;all();share()}
+ if(e.target.id==='foto'){s.fname=e.target.files[0]?.name||'';app();share()}
+});
+setInterval(()=>{
+ let full=false;
+ if(s.run){s.sec--;if(s.sec<=0){arrive();full=true}}
+ if(s.help&&s.help.st<2){const t=(Date.now()-s.helpT)/1000,st=t>9?2:t>4?1:0;if(st!==s.help.st){s.help.st=st;full=true}}
+ if(s.lse&&Date.now()>s.lse){s.lse=0;full=true}
+ if(full)all();else{$('cd')&&($('cd').textContent=mmss(s.sec));$('acd')&&($('acd').textContent=mmss(s.sec));$('clk')&&($('clk').textContent=now());if(s.sec===10)screen()}
+},1000);
+
+function route(){const h=location.hash.slice(1);const v=['sistema','pantalla','app'].includes(h)?h:'sistema';document.body.dataset.v=v;document.querySelectorAll('.tabs a').forEach(x=>x.setAttribute('aria-current',x.dataset.h===v))}
+addEventListener('hashchange',route);route();
+const start=d=>{if(d&&d.ann)s=Object.assign(fresh(),d,{lse:0});all()};
+window.claude?.hot?.snapshot?.(()=>s);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

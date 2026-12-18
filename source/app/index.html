@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tothom a bord · demo</title>
+<meta name="claude:search" content="Prototip navegable d’una plataforma d’acompanyament ferroviari accessible per a trens de rodalies. Permet cercar trajectes, veure l’accessibilitat de les estacions, comprar bitllets simulats, demanar assistència, seguir el viatge en mode viatge amb avisos adaptats i configurar text, contrast, lectura fàcil i veu. Interfície mòbil en català i castellà amb dades simulades.">
+<meta name="theme-color" content="#b84300">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Salta al contingut · Saltar al contenido</a>
+<header id="hdr" class="hdr"></header>
+<main id="main" tabindex="-1"><p class="loading">Carregant…</p><noscript>Cal JavaScript per fer servir aquesta demo.</noscript></main>
+<p id="foot" class="foot"></p>
+<nav id="nav" class="tabbar" aria-label="Navegació principal"></nav>
+<div id="toast" class="toast" hidden></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="alive" class="sr" aria-live="assertive"></div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

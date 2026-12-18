@@ -1,0 +1,14 @@
+Personatges 3D de l'animació "Tothom a bord" — origen i llicència
+
+Tots són de Quaternius, publicats a Poly Pizza amb llicència CC0 (domini públic):
+- persona_quaternius_Home.glb         Man                  https://poly.pizza/m/HMnuH5geEG
+- persona_quaternius_DonaCasual.glb   Woman Casual         https://poly.pizza/m/jpKRgGDxhk  (usuària protagonista)
+- persona_quaternius_DonaVestit.glb   Woman in Dress       https://poly.pizza/m/zMyPlQXBzq
+- persona_quaternius_Dona.glb         Woman                https://poly.pizza/m/AQsd9ngvKU
+- persona_quaternius_Punk.glb         Punk                 https://poly.pizza/m/BTALZymknF
+- persona_quaternius_Platja.glb       Beach Character      https://poly.pizza/m/DojKLcO34E
+- persona_quaternius_HomeNegocis.glb  Business Man         https://poly.pizza/m/JFrLIKqvCH
+- persona_quaternius_Dessuadora.glb   Hoodie Character     https://poly.pizza/m/gKLBoRsyKe
+
+CC0 no obliga a citar l'autor, però és bona pràctica fer-ho: "Personatges: Quaternius (CC0)".
+A l'animació s'han canviat alguns colors (pell, cabell, roba) per donar més diversitat.

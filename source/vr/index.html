@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tothom a bord · Experiència immersiva</title>
+  <meta name="claude:search" content="Experiència 3D navegable d'un cotxe de tren de rodalies accessible aturat a una estació amb portes de protecció a l'andana. Es camina en primera persona amb teclat i ratolí o amb ulleres de realitat virtual WebXR, s'obren punts informatius en català i es proven seients abatibles, pantalles i portes automàtiques. Recorregut virtual tipus visita 3D d'un prototip de tren." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e8641b'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="loading">
+    <div class="load-box">
+      <div class="brand"><span class="dot"></span>Tothom a bord</div>
+      <p class="tag">Un tren que s'adapta a les persones.</p>
+      <div class="bar"><div id="load-bar"></div></div>
+      <p id="load-text">Carregant l'estació i el tren…</p>
+    </div>
+  </div>
+
+  <header id="title">
+    <div class="brand"><span class="dot"></span>Tothom a bord</div>
+    <div class="sub">Experiència immersiva · Prototip conceptual · Repte 16 RENFE</div>
+  </header>
+
+  <div id="hud-hint"></div>
+
+  <nav id="toolbar" aria-label="Controls de l'experiència">
+    <button id="btn-vr" class="primary" disabled>Comprovant visor VR…</button>
+    <button id="btn-full" title="Pantalla completa (F)">Pantalla completa</button>
+    <label class="sel">
+      <select id="sel-poi" aria-label="Punts d'interès"></select>
+    </label>
+    <button id="btn-info" aria-pressed="true" title="Mostrar o amagar els punts informatius (I)">Punts info: sí</button>
+    <button id="btn-occ" aria-pressed="false" title="Ocupació simulada per zones (O)">Ocupació</button>
+    <button id="btn-doors" title="Obrir o tancar les portes de la porta 2 (P)">Portes</button>
+    <button id="btn-mode" title="Canviar alçada de visió (C)">Mode: dret</button>
+    <span class="height">
+      <button id="btn-h-down" aria-label="Baixar alçada de visió">−</button>
+      <span id="h-val">1,65 m</span>
+      <button id="btn-h-up" aria-label="Pujar alçada de visió">+</button>
+    </span>
+    <button id="btn-home" title="Tornar al punt inicial (R)">Tornar a l'inici</button>
+    <button id="btn-help" title="Ajuda (H)">Ajuda</button>
+  </nav>
+
+  <aside id="panel" hidden role="dialog" aria-live="polite">
+    <button id="panel-close" aria-label="Tancar">×</button>
+    <div id="panel-kicker"></div>
+    <h2 id="panel-title"></h2>
+    <div id="panel-body"></div>
+  </aside>
+
+  <aside id="help" hidden>
+    <button id="help-close" aria-label="Tancar">×</button>
+    <h2>Com moure's</h2>
+    <div class="cols">
+      <div>
+        <h3>Ordinador</h3>
+        <ul>
+          <li><b>W A S D</b> o <b>fletxes ↑ ↓</b>: caminar</li>
+          <li><b>Fletxes ← →</b> o <b>Q E</b>: girar</li>
+          <li><b>Arrossegar amb el ratolí</b>: mirar al voltant</li>
+          <li><b>Majúscules</b>: caminar més ràpid</li>
+          <li><b>Clic</b>: obrir punts informatius, plegar seients, tocar pantalles i botons</li>
+          <li><b>I</b> punts informatius · <b>O</b> ocupació · <b>P</b> portes · <b>C</b> dret/assegut · <b>R</b> inici · <b>F</b> pantalla completa</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ulleres VR</h3>
+        <ul>
+          <li><b>Palanca esquerra</b>: caminar</li>
+          <li><b>Palanca dreta</b>: girar per intervals de 30°</li>
+          <li><b>Gallet</b> (mantenir i deixar anar): teletransport</li>
+          <li><b>Gallet</b> sobre un objecte: interactuar</li>
+          <li><b>A</b>: punts informatius · <b>B</b>: tornar a l'inici</li>
+          <li><b>X</b>: següent punt d'interès · <b>Y</b>: mode assegut (eleva la vista si jugues assegut)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Totes les dades i comportaments són simulacions del prototip. Les portes d'andana són un sistema existent en molts metros; aquí se'n proposa la integració a Rodalies, no és una instal·lació homologada.</p>
+  </aside>
+
+  <div id="toast" hidden></div>
+  <div id="crosshair"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

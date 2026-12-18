@@ -1,0 +1,29 @@
+TOTHOM A BORD — Registre de procedència i llicències dels recursos
+=====================================================================
+
+Models 3D externs: CAP.
+  Tots els elements del vagó (estructura, seients, portes, plataforma, pantalles, barres, consignes,
+  lavabo, cadires de rodes, figures de passatgers i andana) es generen amb codi propi
+  (generar_vagon.py, Python/bpy). No s'ha descarregat cap model de Sketchfab, TurboSquid, CGTrader,
+  BlenderKit ni 3D Warehouse.
+
+Textures (assets/textures): pròpies.
+  Generades amb tools/generar_textures.py (Python + Pillow). Interfícies, pictogrames i senyals
+  dibuixats per l'equip. Les dades de servei (línia, hores, parades, estat d'ascensors) són
+  exemples simulats del prototip.
+  Tipografia utilitzada per dibuixar-les: Inter (Rasmus Andersson), llicència SIL Open Font
+  License 1.1 — ús lliure, també comercial i en presentacions públiques.
+  El pictograma de cadira de rodes és una interpretació pròpia del Símbol Internacional
+  d'Accessibilitat (ISO 7001), d'ús públic.
+
+Materials: nodes procedurals de Blender (Principled BSDF, soroll, ones, Voronoi). Sense imatges externes.
+
+Text 3D dins Blender: tipografia per defecte de Blender (Bfont, llicència GPL compatible).
+
+Referències (assets/references) — només inspiració, no s'inclouen al model:
+  - boceto_pissarra.jpg: plànol conceptual de l'equip (referència principal).
+  - pantalla_metro_barcelona.jpg: fotografia de l'equip d'una pantalla del Metro de Barcelona.
+  - merseyrail_*.png: captures del vídeo públic «Merseyrail New Fleet Accessibility» (Merseyrail
+    Electrics, YouTube). Inspiració per a la plataforma d'accés i l'espai de cadira de rodes.
+  - portes_led.png: captura d'un vídeo de xarxes socials amb portes il·luminades (inspiració).
+  No s'han de projectar aquestes captures com a disseny propi; citeu-ne la font si s'utilitzen.
