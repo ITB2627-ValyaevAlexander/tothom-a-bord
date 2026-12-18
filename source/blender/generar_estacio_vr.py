@@ -367,7 +367,7 @@ def build_station_furniture():
     # Taquilles intel·ligents de l'estació (mateix sistema que a bord)
     G["smart_lockers"]("Estacio_Consigna", 7.0, 10.6, BACK_Y, coll)
     # Paperera i punt d'informació/assistència de l'andana (tòtem)
-    for i, x in enumerate((-5.0, 10.6)):
+    for i, x in enumerate((-6.0, 10.6)):
         cyl(f"Paperera_{i + 1}", 0.2, 0.8, (x, BACK_Y + 0.35, 0.4), MS["bench_steel"], coll, seg=24)
     b = Builder()
     b.box((0.5, 0.3, 1.6), (0, 0, 0.8), M["screen_bezel"])
