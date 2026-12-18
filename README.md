@@ -61,6 +61,7 @@ From news, complaints to public bodies, disability associations and the Renfe in
 - **Web app:** open `index.html` in any browser. It works offline.
 - **VR:** `cd source/vr && npm install && npm run dev`, then open the HTTPS address on the same Wi-Fi from a Meta Quest browser. WebXR needs HTTPS. It was tested in desktop browsers only, not on a real headset.
 - **3D model:** open `source/blender/Tothom_a_bord.blend` in Blender 4.5, or regenerate it from the Python console: `exec(open(F).read(), {"__file__": F})` where `F` is the path to `generar_vagon.py`.
+- **VR model:** `blender -b -P source/blender/exportar_vr_persones.py -- source/vr/public/models/tothom_a_bord.glb` rebuilds the carriage and station with the latest screens and the real people, and exports the GLB used by `vr/`.
 
 ### Honesty notes
 
@@ -121,6 +122,7 @@ Notícies, queixes a organismes públics, associacions de persones amb discapaci
 - **App web:** obre `index.html` amb qualsevol navegador. Funciona sense connexió.
 - **RV:** `cd source/vr && npm install && npm run dev` i obre l'adreça HTTPS des del navegador de les Meta Quest a la mateixa xarxa Wi-Fi. WebXR necessita HTTPS. Només s'ha provat en navegadors d'escriptori, no amb ulleres reals.
 - **Model 3D:** obre `source/blender/Tothom_a_bord.blend` amb Blender 4.5, o torna'l a generar des de la consola de Python: `exec(open(F).read(), {"__file__": F})`, on `F` és la ruta de `generar_vagon.py`.
+- **Model VR:** `blender -b -P source/blender/exportar_vr_persones.py -- source/vr/public/models/tothom_a_bord.glb` torna a generar el vagó i l'estació amb les pantalles noves i les persones reals, i exporta el GLB que fa servir `vr/`.
 
 ### Transparència
 
