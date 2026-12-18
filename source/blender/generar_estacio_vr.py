@@ -356,7 +356,8 @@ def bench(name, loc, coll):
     for sx in (-0.97, 0.97):
         b.box((0.05, 0.4, 0.04), (sx, 0, 0.68), MS["bench_steel"])
         b.box((0.05, 0.04, 0.24), (sx, -0.18, 0.57), MS["bench_steel"])
-    return b.build(name, coll, loc, (0, 0, 0), bevel=0.006)
+    # el respatller (+Y local) ha de quedar contra la paret del fons (-Y): girem 180°
+    return b.build(name, coll, loc, (0, 0, math.pi), bevel=0.006)
 
 
 def build_station_furniture():
