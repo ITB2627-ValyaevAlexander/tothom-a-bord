@@ -41,6 +41,17 @@ From news, complaints to public bodies, disability associations and the Renfe in
 3. **Staff in the loop.** The AI handles the whole communication chain (passenger → train → station). A person only steps in at the last link, where they are really needed.
 4. **The app (optional).** For people who want it: accessible journey planning across the Rodalies network, journey mode, assistance requests and accessibility settings. The system works without it.
 
+### Wristband journey in 7 frames
+
+[▶️ Watch the animation (MP4)](media/video/polsera_tothom_a_bord.mp4)
+
+| | |
+|---|---|
+| ![The wristband](media/stills/01_la_polsera_tothom_a_bord.png) | ![One colour per need](media/stills/02_un_color_per_a_cada_necessitat.png) |
+| ![Top up the ticket](media/stills/03_recarrega_el_bitllet.png) | ![Validate the trip](media/stills/04_valida_el_viatge.png) |
+| ![Board without asking for help](media/stills/05_puja_al_tren_sense_demanar_ajuda.png) | ![Open your locker](media/stills/06_obre_la_teva_taquilla.png) |
+| ![Ask for help from the wristband](media/stills/07_demana_ajuda_des_de_la_polsera.png) | |
+
 ### What is in this repository
 
 | Folder | Contents |
@@ -49,6 +60,7 @@ From news, complaints to public bodies, disability associations and the Renfe in
 | `vr/` | Compiled 3D/VR experience (Three.js + WebXR). Walk through the station and carriage in the browser or with a headset. |
 | `prototype/` | In-carriage screen + companion app prototype with presenter controls (`#pantalla`, `#app`). |
 | `media/renders/` | Blender renders of the carriage, screens and the story scene. |
+| `media/stills/` | Seven 1920×1080 frames of the wristband journey, with captions. |
 | `media/video/` | Animated wristband journey: recharge kiosk, accessible gate, boarding, locker, help request. |
 | `media/sketch/` | The team's original whiteboard sketch of the carriage layout. |
 | `source/app/` | Modular source of the web app (vanilla JS, ES modules, no dependencies). Catalan, Spanish and English. |
@@ -102,6 +114,10 @@ Notícies, queixes a organismes públics, associacions de persones amb discapaci
 3. **El personal, al final de la cadena.** La IA gestiona tota la comunicació (passatger → tren → estació). Una persona només intervé a l'última baula, on realment cal.
 4. **L'app (opcional).** Per a qui la vulgui: planificació de viatges accessibles per tota la xarxa de Rodalies, mode viatge, peticions d'assistència i preferències d'accessibilitat. El sistema funciona sense ella.
 
+### El viatge amb la polsera en 7 imatges
+
+[▶️ Mira l'animació (MP4)](media/video/polsera_tothom_a_bord.mp4) · Les imatges són a `media/stills/` (1920×1080).
+
 ### Què hi ha en aquest repositori
 
 | Carpeta | Contingut |
@@ -110,6 +126,7 @@ Notícies, queixes a organismes públics, associacions de persones amb discapaci
 | `vr/` | Experiència 3D/RV compilada (Three.js + WebXR). Recorre l'estació i el vagó des del navegador o amb ulleres. |
 | `prototype/` | Prototip de la pantalla del vagó + app, amb controls per al presentador (`#pantalla`, `#app`). |
 | `media/renders/` | Renders de Blender del vagó, les pantalles i l'escena de la història. |
+| `media/stills/` | Set imatges 1920×1080 del viatge amb la polsera, amb rètols. |
 | `media/video/` | Animació del viatge amb la polsera: punt de recàrrega, accés adaptat, pujada al tren, consigna i petició d'ajuda. |
 | `media/sketch/` | L'esbós original de l'equip a la pissarra amb la distribució del vagó. |
 | `source/app/` | Codi font modular de l'app web (JS sense dependències, mòduls ES). Català, castellà i anglès. |
